@@ -30,3 +30,6 @@ data/synthetic/*
 *.tiff
 *.heic
 *.docx
+
+# Local demo output (audit log, run files)
+data/demo/

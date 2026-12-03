@@ -37,7 +37,7 @@ def _as_pdf_bytes(path: Path) -> bytes:
     return path.read_bytes()
 
 
-def _describe(model: object) -> tuple[str, str, tuple]:
+def describe(model: object) -> tuple[str, str, tuple]:
     if isinstance(model, Payslip):
         return ("Payslip", f"pay period {model.pay_period_start:%d/%m/%Y} to {model.pay_period_end:%d/%m/%Y}",
                 (1, model.pay_period_start))
@@ -102,7 +102,7 @@ def build_bundle(run: CaseRun, out: Path) -> list[BundleEntry]:
                                     *([run.case.employer_letter] if run.case.employer_letter else [])]}
     items = []
     for doc_id, model in models.items():
-        role, covers, sort = _describe(model)
+        role, covers, sort = describe(model)
         items.append((sort, doc_id, role, covers))
     items.sort(key=lambda t: (t[0][0], t[0][1], t[1]))
     sources = {i[1]: _as_pdf_bytes(run.files[i[1]]) for i in items}

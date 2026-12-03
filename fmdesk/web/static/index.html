@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FM Evidence Desk - demo</title>
+<style>
+  :root { --bg:#f6f7f9; --ink:#1b2430; --mut:#5a6677; --line:#d9dee6; --card:#fff;
+          --ok:#1e7a3c; --bad:#b3261e; --warn:#8a5a00; --info:#33507a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, Segoe UI, sans-serif; background:var(--bg); color:var(--ink); }
+  #banner { position:sticky; top:0; z-index:10; background:#b3261e; color:#fff; text-align:center;
+            font-weight:700; font-size:18px; padding:10px 8px; letter-spacing:.3px; }
+  main { max-width:1200px; margin:0 auto; padding:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:14px 0; }
+  h2 { margin:0 0 8px; font-size:16px; }
+  label { display:inline-block; margin:4px 10px 4px 0; color:var(--mut); }
+  select, input, textarea, button { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
+  button { background:var(--info); color:#fff; border-color:var(--info); cursor:pointer; }
+  button.secondary { background:#fff; color:var(--info); }
+  a.btn { display:inline-block; margin:2px 6px 2px 0; padding:6px 10px; border:1px solid var(--info); border-radius:6px; color:var(--info); text-decoration:none; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mut); font-weight:600; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:700; color:#fff; }
+  .PASS { background:var(--ok); } .DEFECT { background:var(--bad); } .CANNOT { background:var(--warn); } .OUT { background:var(--mut); }
+  .rule { border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin:6px 0; }
+  .cite, .mut { color:var(--mut); font-size:12px; }
+  .gap { border-left:4px solid var(--warn); padding:4px 10px; margin:6px 0; background:#fffaf0; }
+  .gap.missing, .gap.inconsistent { border-color:var(--bad); background:#fff5f4; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media (max-width:900px){ .grid{grid-template-columns:1fr;} }
+  iframe { width:100%; height:480px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .notice { background:#eef3fa; border:1px solid #c9d6ea; border-radius:6px; padding:8px 10px; }
+  #err { color:var(--bad); font-weight:600; }
+  .scroll { max-height:480px; overflow:auto; }
+</style>
+</head>
+<body>
+<div id="banner">Demo — synthetic data only</div>
+<main>
+  <section>
+    <h2>1. Choose evidence</h2>
+    <div>
+      <label>Synthetic scenario <select id="scenario"></select></label>
+      <label>Reader <select id="provider"></select></label>
+      <button id="runScenario">Run scenario</button>
+      <span class="mut" id="scDesc"></span>
+    </div>
+    <hr>
+    <div>
+      <b>Or upload a synthetic document set</b> (file names must start with <code>synth_</code>)<br>
+      <label>Files <input type="file" id="files" multiple accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff"></label>
+      <label>Named person <input id="sponsor" placeholder="as on the application"></label>
+      <label>Category <select id="category"><option>A</option><option>B</option></select></label>
+      <label>Application date <input type="date" id="appdate"></label>
+      <button id="runUpload" class="secondary">Upload and check</button>
+    </div>
+    <p id="err"></p>
+  </section>
+
+  <div id="result" hidden>
+    <section class="notice" id="notice"></section>
+    <section><h2>Documents</h2><div id="docs"></div></section>
+
+    <div class="grid">
+      <section>
+        <h2>2. Extracted facts and sources</h2>
+        <div class="mut">Click a source to open the page in the viewer. Box = x0, top, x1, bottom in PDF points.</div>
+        <div class="scroll"><table id="facts"><thead><tr><th>Document</th><th>Field</th><th>Value</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+      </section>
+      <section>
+        <h2>Source viewer</h2>
+        <div class="mut" id="viewerLabel">No source selected.</div>
+        <iframe id="viewer" title="source document"></iframe>
+      </section>
+    </div>
+
+    <section><h2>3. Rule results (each with its citation)</h2><div id="rules"></div></section>
+    <section><h2>4. Gap list</h2><div id="gaps"></div></section>
+
+    <section>
+      <h2>5. Downloads</h2>
+      <a class="btn" id="dlBundle">Evidence bundle (PDF)</a>
+      <a class="btn" id="dlNotePdf">File note (PDF)</a>
+      <a class="btn" id="dlNoteMd">File note (text)</a>
+    </section>
+
+    <section>
+      <h2>6. Adviser sign-off</h2>
+      <div class="mut">Records initials and time in a local audit log (counts and ids only, no document content).</div>
+      <label>Initials <input id="initials" maxlength="4" size="6"></label>
+      <span id="waiverBox" hidden><label>Waiver reason (rule results marked CANNOT TELL) <input id="waiver" size="46" maxlength="300"></label></span>
+      <button id="signoff">Sign off</button>
+      <p id="signMsg"></p>
+      <table id="signTable" hidden><thead><tr><th>Time (UTC)</th><th>Initials</th><th>Open gaps</th><th>Waiver</th></tr></thead><tbody></tbody></table>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let run = null;
+
+function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof body.detail === "string" ? body.detail : Array.isArray(body.detail) ? body.detail.map((d) => d.msg).join("; ") : "Request failed (" + r.status + ")");
+  return body;
+}
+function fail(e) { $("err").textContent = e.message; }
+
+async function init() {
+  const [sc, pr] = await Promise.all([api("/api/scenarios"), api("/api/providers")]);
+  sc.forEach((s) => { const o = el("option", s.name); o.value = s.name; o.title = s.description; $("scenario").appendChild(o); });
+  const desc = () => { const s = sc.find((x) => x.name === $("scenario").value); $("scDesc").textContent = s ? s.description : ""; };
+  $("scenario").onchange = desc; desc();
+  pr.forEach((p) => { const o = el("option", p.label + (p.available ? "" : " (not installed)")); o.value = p.name; o.disabled = !p.available; $("provider").appendChild(o); });
+  $("runScenario").onclick = () => start(() => api("/api/runs", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scenario: $("scenario").value, provider: $("provider").value }) }));
+  $("runUpload").onclick = () => start(() => {
+    const fd = new FormData();
+    [...$("files").files].forEach((f) => fd.append("files", f));
+    fd.append("sponsor_name", $("sponsor").value); fd.append("category", $("category").value);
+    fd.append("application_date", $("appdate").value); fd.append("provider", $("provider").value);
+    return api("/api/runs/upload", { method: "POST", body: fd });
+  });
+  $("signoff").onclick = signoff;
+}
+
+async function start(fn) {
+  $("err").textContent = "Working...";
+  try { run = await fn(); $("err").textContent = ""; render(); } catch (e) { fail(e); }
+}
+
+function render() {
+  $("result").hidden = false;
+  $("notice").textContent = run.notice + " Case " + run.case.case_id + ", category " + run.case.category + ", reader: " + run.provider + ".";
+  const docs = $("docs"); docs.replaceChildren();
+  run.documents.forEach((d) => { const a = el("a", d.role + ": " + d.covers); a.href = d.url; a.target = "_blank"; a.className = "btn"; docs.appendChild(a); });
+  run.errors.forEach((m) => docs.appendChild(el("div", "Not read: " + m, "mut")));
+
+  const tb = $("facts").querySelector("tbody"); tb.replaceChildren();
+  run.fields.forEach((f) => {
+    const tr = el("tr");
+    tr.append(el("td", f.doc_id.replace(/^synth_/, "").slice(-26)), el("td", f.name), el("td", f.value));
+    const td = el("td"); const a = el("a", "p." + f.page + (f.bbox ? " [" + f.bbox.map((v) => Math.round(v)).join(",") + "]" : ""));
+    a.href = "#"; a.onclick = (ev) => { ev.preventDefault(); openSource(f); };
+    td.appendChild(a); if (f.confidence != null) td.appendChild(el("span", " conf " + f.confidence, "mut"));
+    tr.appendChild(td); tb.appendChild(tr);
+  });
+
+  const rules = $("rules"); rules.replaceChildren();
+  run.rules.forEach((r) => {
+    const box = el("div", undefined, "rule");
+    const cls = r.status === "pass" ? "PASS" : r.status === "defect" ? "DEFECT" : r.status === "cannot_tell" ? "CANNOT" : "OUT";
+    const head = el("div"); head.append(el("span", r.label, "badge " + cls), el("b", "  " + r.rule_id + "  " + r.title));
+    box.append(head, el("div", "cites: " + r.citation + "  (" + r.review_status + ")", "cite"), el("div", r.message));
+    r.items.forEach((i) => box.appendChild(el("div", "- " + i, "mut")));
+    if (r.sources.length) box.appendChild(el("div", "sources: " + r.sources.slice(0, 3).join(", ") + (r.sources.length > 3 ? " (+" + (r.sources.length - 3) + " more)" : ""), "cite"));
+    rules.appendChild(box);
+  });
+
+  const gaps = $("gaps"); gaps.replaceChildren();
+  if (!run.gaps.length) gaps.appendChild(el("div", "No gaps recorded against the rules in this slice."));
+  run.gaps.forEach((g, n) => {
+    const b = el("div", undefined, "gap " + g.kind);
+    b.append(el("div", (n + 1) + ". [" + g.kind.toUpperCase() + "] " + g.text), el("div", "rules " + g.rule_ids.join(", ") + "; " + g.citations.join("; "), "cite"));
+    gaps.appendChild(b);
+  });
+
+  $("dlBundle").href = run.downloads.bundle; $("dlNotePdf").href = run.downloads.file_note_pdf; $("dlNoteMd").href = run.downloads.file_note_md;
+  $("waiverBox").hidden = !run.needs_waiver; $("signMsg").textContent = "";
+  renderSign();
+  $("result").scrollIntoView({ behavior: "smooth" });
+}
+
+function openSource(f) {
+  $("viewer").src = f.source_url + "#page=" + f.page;
+  $("viewerLabel").textContent = f.doc_id + "  page " + f.page + "  field " + f.name + (f.bbox ? "  box " + f.bbox.join(", ") : "");
+}
+
+function renderSign() {
+  const t = $("signTable"), tb = t.querySelector("tbody"); tb.replaceChildren();
+  t.hidden = !run.signoffs.length;
+  run.signoffs.forEach((s) => { const tr = el("tr"); tr.append(el("td", s.at), el("td", s.initials), el("td", String(s.gaps)), el("td", s.waiver_reason || "")); tb.appendChild(tr); });
+}
+
+async function signoff() {
+  $("signMsg").textContent = "";
+  try {
+    const entry = await api("/api/runs/" + run.id + "/signoff", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initials: $("initials").value, waiver_reason: $("waiver").value || null }) });
+    run.signoffs.push(entry); renderSign(); $("signMsg").textContent = "Recorded at " + entry.at + " by " + entry.initials + ".";
+  } catch (e) { $("signMsg").textContent = e.message; }
+}
+init().catch(fail);
+</script>
+</body>
+</html>

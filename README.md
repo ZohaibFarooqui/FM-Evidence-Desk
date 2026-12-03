@@ -12,9 +12,10 @@ them off (`docs/rule-review-log.md`), so they run only in demo mode.
 
 ## Status
 
-Slice 1 of the prototype: P0 guardrails, P1 synthetic generator, P3 core rules (Category A,
-Category B), P4 reconciliation, and a command-line demo. No LLM extraction, UI, database
-or deployment yet. See `CLAUDE.md` section 9.
+Prototype so far: P0 guardrails, P1 synthetic generator, P2 extraction (free local providers; hosted
+adapters optional and off), P3 core rules (Category A, Category B), P4 reconciliation, P5 bundle and file
+note, P7 evaluation harness, and a local demo web app (P6/P8). No database, auth or deployment yet.
+Everything runs with zero paid services. See `CLAUDE.md` section 9.
 
 ## Setup (Windows, Git Bash or PowerShell)
 
@@ -89,3 +90,25 @@ you also need the Tesseract program:
 Reports key-field accuracy (gate: at least 98%, kill line 95%) and gap agreement (gate: at least 90%),
 plus kappa and the false-pass and false-defect rates. Exit code 1 when below the gates. The same check
 runs in the test suite (`tests/test_eval.py`). Synthetic accuracy overstates real accuracy.
+
+## Run the demo
+
+A local web page for adviser demos. Synthetic data only; a red banner says so on every screen. No
+login, no deployment: it listens on this machine only.
+
+```
+.venv\Scripts\python -m uvicorn fmdesk.web.app:create_app --factory --port 8000
+```
+
+Open http://127.0.0.1:8000 then:
+
+1. Pick a synthetic scenario and a reader (automatic = text layer, local OCR for scans) and press
+   Run scenario, or upload a set of `synth_*` PDFs/images with the named person, category and application date.
+2. Read the extracted facts; click a source to open that page in the viewer (document, page, box).
+3. Read each rule result with its paragraph citation, and the de-duplicated gap list.
+4. Download the indexed evidence bundle (PDF) and the draft file note (PDF or text).
+5. Sign off: enter 2-4 letter initials. Time, initials, rule-set version and counts are appended to
+   `data/demo/audit_log.jsonl` (git-ignored; no names or document values). If any rule result is
+   "cannot tell", a waiver reason is required. Set `FMDESK_DEMO_DIR` to move the data folder.
+
+Fact-by-fact confirmation (CLAUDE.md section 3, rule 6) is not modelled yet in this demo.
