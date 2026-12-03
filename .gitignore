@@ -1,0 +1,32 @@
+# Secrets and environment
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.coverage
+
+# Data: synthetic output is generated, never committed (except a manifest)
+data/synthetic/*
+!data/synthetic/.gitkeep
+!data/synthetic/manifest.json
+
+# Real documents must never enter this repository
+*.pdf
+*.jpg
+*.jpeg
+*.png
+*.tif
+*.tiff
+*.heic
+*.docx
