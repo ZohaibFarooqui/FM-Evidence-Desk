@@ -60,6 +60,33 @@ def cmd_generate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_extract(args: argparse.Namespace) -> int:
+    from fmdesk.extraction import ExtractionError, extract_folder
+    from fmdesk.extraction.accuracy import score_case
+    from fmdesk.extraction.fake import load_truth_case
+    from fmdesk.extraction.registry import get_provider
+
+    folder = Path(args.folder)
+    try:
+        res = extract_folder(folder, get_provider(args.provider))
+    except ExtractionError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    print(f"EXTRACTION via '{args.provider}' - {len(res.documents)} document(s), "
+          f"{len(res.fields)} field(s) (synthetic data only)")
+    for f in res.fields:
+        p = f.provenance
+        box = "" if p.bbox is None else " box " + ",".join(f"{v:.0f}" for v in p.bbox)
+        print(f"  {f.doc_id} | {f.name} = {f.value}  [{f.provider} p.{p.page}{box}]")
+    for e in res.errors:
+        print(f"  not extracted: {e}")
+    truth = load_truth_case(folder)
+    if truth is not None:
+        sc = score_case(res.case, truth)
+        print(f"field accuracy vs ground truth: {sc.accuracy * 100:.1f}% ({sc.correct}/{sc.total})")
+    return 0 if not res.errors else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -78,6 +105,11 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--seed", type=int, default=DEFAULT_SEED)
     g.add_argument("--out", default=str(DEFAULT_OUT))
     g.set_defaults(func=cmd_generate)
+    x = sub.add_parser("extract", help="read a folder of documents into facts with sources")
+    x.add_argument("folder")
+    x.add_argument("--provider", default="auto",
+                   help="auto (text layer, OCR fallback) | text | ocr | fake | anthropic | gemini")
+    x.set_defaults(func=cmd_extract)
     args = ap.parse_args(argv)
     return args.func(args)
 

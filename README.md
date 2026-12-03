@@ -36,11 +36,39 @@ py -3.12 -m venv .venv
 .venv\Scripts\python -m pytest tests/rules             # one test module per rule
 ```
 
+## Extraction (P2)
+
+Documents are read into the same `Case` structure the rules use, with provenance (document,
+page, bounding box or line) on every field. Everything below is free and offline by default.
+
+```
+.venv\Scripts\python -m fmdesk generate --scenario good_a --out data/synthetic
+.venv\Scripts\python -m fmdesk extract data/synthetic/good_a                 # auto: text layer, OCR fallback
+.venv\Scripts\python -m fmdesk extract data/synthetic/good_a --provider fake # replay the truth file
+```
+
+Providers: `auto` (default: text layer for text PDFs, local OCR for scans and images), `text`,
+`ocr`, `fake` (tests and demos), and two optional hosted adapters that are OFF unless a key is set:
+`anthropic` (`ANTHROPIC_API_KEY`, model via `FMDESK_ANTHROPIC_MODEL`; `pip install -e ".[llm]"`) and
+`gemini` (`GEMINI_API_KEY`, model via `FMDESK_GEMINI_MODEL`, free tier). Hosted providers accept
+`synth_*` files only and are never called by the tests (they are mocked).
+
+### OCR install (Windows, free)
+
+OCR uses Tesseract (Apache-2.0, runs offline). `pip install -e ".[dev]"` installs `pytesseract`;
+you also need the Tesseract program:
+
+1. `winget install --id UB-Mannheim.TesseractOCR` (or the installer from the UB Mannheim builds).
+2. Default location `C:\Program Files\Tesseract-OCR	esseract.exe` is found automatically; otherwise
+   put it on `PATH` or set `TESSERACT_CMD` to the full path.
+3. Check with `tesseract --version`. OCR tests are skipped when Tesseract is not installed.
+
 ## Layout
 
 - `fmdesk/models.py` structured case data and provenance (the shape a later extraction step must fill)
 - `fmdesk/synth/` seeded synthetic case generator, ground truth, PDF rendering
 - `fmdesk/rules/` one module per FM-SE paragraph or guidance category, plain Python
 - `fmdesk/reconcile/` payslip net pay to bank credit matching
+- `fmdesk/extraction/` document to structured facts with provenance (fake, text layer, OCR, optional hosted)
 - `fmdesk/report.py`, `fmdesk/cli.py` adviser-facing report and CLI
 - `rules/2026-04-11/` dated rule metadata and thresholds (data, not code)

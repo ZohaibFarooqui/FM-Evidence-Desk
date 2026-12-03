@@ -16,6 +16,7 @@ class Provenance(BaseModel):
     document_id: str
     page: int = 1
     location: str  # field name ("net_pay") or line ("line 7")
+    bbox: tuple[float, float, float, float] | None = None  # x0, top, x1, bottom (PDF points, top-left origin)
 
     def __str__(self) -> str:
         return f"{self.document_id} p.{self.page} {self.location}"
