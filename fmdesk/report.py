@@ -4,6 +4,8 @@ Wording rule: findings say evidence is present, missing or inconsistent. The rep
 advice and takes no view on the outcome of any application."""
 from __future__ import annotations
 
+import re
+
 from pydantic import BaseModel
 
 from fmdesk.models import Case, Fact, Provenance
@@ -23,9 +25,11 @@ MISSING_WORDS = ("missing", "no statement", "no employer letter", "no bank state
 
 class Gap(BaseModel):
     kind: str  # missing | inconsistent | cannot_tell | manual_check
-    rule_id: str
-    citation: str
+    rule_id: str  # first rule that raised the finding
+    citation: str  # its citation
     text: str
+    rule_ids: list[str] = []  # every rule that raised the same underlying finding
+    citations: list[str] = []
 
 
 def facts_for(case: Case, recon: ReconciliationResult | None = None) -> list[Fact]:
@@ -59,18 +63,45 @@ def facts_for(case: Case, recon: ReconciliationResult | None = None) -> list[Fac
     return facts
 
 
+_STMT_COVERS = re.compile(r"no statement covers (\d{2})/(\d{4})")
+_STMT_PAYDATE = re.compile(r"payslip_(\d{4})-(\d{2}): no bank statement supplied covering")
+
+
+def _finding_key(kind: str, text: str) -> str:
+    """Identify the underlying finding so that two rules raising it give one gap-list item."""
+    m = _STMT_COVERS.search(text)
+    if m:
+        return f"missing_statement:{m.group(2)}-{m.group(1)}"
+    m = _STMT_PAYDATE.search(text)
+    if m:
+        return f"missing_statement:{m.group(1)}-{m.group(2)}"
+    return f"{kind}:{' '.join(text.lower().split())}"
+
+
+def _add(gaps: dict[str, Gap], kind: str, r: RuleResult, text: str) -> None:
+    key = _finding_key(kind, text)
+    g = gaps.get(key)
+    if g is None:
+        gaps[key] = Gap(kind=kind, rule_id=r.rule_id, citation=r.citation, text=text,
+                        rule_ids=[r.rule_id], citations=[r.citation])
+    elif r.rule_id not in g.rule_ids:
+        g.rule_ids.append(r.rule_id)
+        g.citations.append(r.citation)
+
+
 def build_gaps(results: list[RuleResult]) -> list[Gap]:
-    gaps: list[Gap] = []
+    """One gap-list item per underlying finding; every rule that raised it is kept on the item."""
+    gaps: dict[str, Gap] = {}
     for r in results:
         if r.status == Status.DEFECT:
             for text in (r.items or [r.message]):
                 kind = "missing" if any(w in text.lower() for w in MISSING_WORDS) else "inconsistent"
-                gaps.append(Gap(kind=kind, rule_id=r.rule_id, citation=r.citation, text=text))
+                _add(gaps, kind, r, text)
         elif r.status == Status.CANNOT_TELL:
-            gaps.append(Gap(kind="cannot_tell", rule_id=r.rule_id, citation=r.citation, text=r.message))
+            _add(gaps, "cannot_tell", r, r.message)
         elif r.status == Status.OUT_OF_SCOPE:
-            gaps.append(Gap(kind="manual_check", rule_id=r.rule_id, citation=r.citation, text=r.message))
-    return gaps
+            _add(gaps, "manual_check", r, r.message)
+    return list(gaps.values())
 
 
 def case_report(case: Case, results: list[RuleResult], scenario: str = "", truth=None) -> str:
@@ -121,7 +152,7 @@ def case_report(case: Case, results: list[RuleResult], scenario: str = "", truth
         out.append("  No gaps recorded against the rules in this slice.")
     for n, g in enumerate(gaps, 1):
         out.append(f"  {n}. [{g.kind.upper()}] {g.text}")
-        out.append(f"       rule {g.rule_id}; {g.citation}")
+        out.append(f"       rules {', '.join(g.rule_ids)}; {'; '.join(g.citations)}")
     if truth is not None:
         diffs = [f"{k}: expected {v}, got {results_by_id(results).get(k)}"
                  for k, v in truth.expected_rule_outcomes.items() if results_by_id(results).get(k) != v]

@@ -55,3 +55,34 @@ def test_report_never_uses_banned_phrases_for_any_scenario():
     for name in SCENARIOS:
         _, text = report_for(name)
         assert g.scan_text_for_banned(text) == [], name
+
+
+def test_gap_list_has_no_duplicates_and_keeps_all_citations():
+    # FMSE-2C and FMSE-1N raise the identical finding; FMSE-1A and 2C both report the missing statement
+    b = generate_case("amount_mismatch", 1)
+    gaps = build_gaps(run_rules(b.case, demo_mode=True))
+    assert len(gaps) == 1
+    assert gaps[0].rule_ids == ["FMSE-2C", "FMSE-1N"]
+    assert len(gaps[0].citations) == 2 and gaps[0].citations[0] == gaps[0].citation
+
+
+def test_missing_statement_reported_once_with_both_rules():
+    b = generate_case("missing_statement", 1)
+    gaps = build_gaps(run_rules(b.case, demo_mode=True))
+    assert len(gaps) == 1 and gaps[0].kind == "missing"
+    assert set(gaps[0].rule_ids) == {"FMSE-1A", "FMSE-2C", "FMSE-1N"}
+
+
+def test_distinct_findings_are_not_merged():
+    b = generate_case("wrong_period", 1)
+    gaps = build_gaps(run_rules(b.case, demo_mode=True))
+    texts = [g.text for g in gaps]
+    assert len(texts) == len(set(texts))
+    assert sum(1 for g in gaps if g.rule_ids == ["FMSE-2A"]) == 2  # two different months
+
+
+def test_report_lists_every_rule_on_a_merged_gap():
+    _, text = report_for("missing_statement")
+    gap_section = text.split("GAP LIST")[1].split("NOTES FOR THE ADVISER")[0]
+    assert gap_section.count("[MISSING]") == 1
+    assert "FMSE-1A" in gap_section and "FMSE-2C" in gap_section and "FMSE-1N" in gap_section
