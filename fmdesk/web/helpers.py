@@ -5,7 +5,7 @@ Wording rule: describe documents as present or missing. Never advise and never p
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 from fmdesk.models import Case
 from fmdesk.rules.base import RuleResult, Status
@@ -56,7 +56,7 @@ def month_range_label(req: list[Month]) -> str:
     return f"{_SHORT[first[1] - 1]} {first[0]}–{_SHORT[last[1] - 1]} {last[0]}"
 
 
-def _month_end(ym: Month) -> date:
+def month_end(ym: Month) -> date:
     y, m = (ym[0] + (ym[1] == 12), ym[1] % 12 + 1)
     return date(y, m, 1) - timedelta(days=1)
 
@@ -104,6 +104,9 @@ def explain_period(application_date: date, category: str, employment_start: date
     if ms:
         parts.append(f"{_short_list(out['missing_statements'], same_year)} "
                      f"{'is' if len(ms) == 1 else 'are'} missing from the bank statements")
+    if mp and mp == ms:
+        parts = [f"{_short_list(out['missing_payslips'], same_year)} "
+                 f"{'is' if len(mp) == 1 else 'are'} missing from both the payslips and the bank statements"]
     if parts:
         text += " " + "; ".join(parts) + "."
     stale = []

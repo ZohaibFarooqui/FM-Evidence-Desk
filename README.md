@@ -100,15 +100,31 @@ login, no deployment: it listens on this machine only.
 .venv\Scripts\python -m uvicorn fmdesk.web.app:create_app --factory --port 8000
 ```
 
-Open http://127.0.0.1:8000 then:
+Open http://127.0.0.1:8000 and follow "Try the demo" below.
 
-1. Pick a synthetic scenario and a reader (automatic = text layer, local OCR for scans) and press
-   Run scenario, or upload a set of `synth_*` PDFs/images with the named person, category and application date.
-2. Read the extracted facts; click a source to open that page in the viewer (document, page, box).
-3. Read each rule result with its paragraph citation, and the de-duplicated gap list.
-4. Download the indexed evidence bundle (PDF) and the draft file note (PDF or text).
-5. Sign off: enter 2-4 letter initials. Time, initials, rule-set version and counts are appended to
-   `data/demo/audit_log.jsonl` (git-ignored; no names or document values). If any rule result is
-   "cannot tell", a waiver reason is required. Set `FMDESK_DEMO_DIR` to move the data folder.
+### Try the demo
+
+1. **Pick a scenario.** Choose `good_a` and press Check evidence. The named person, category and
+   application date are filled in from the scenario's truth file, so the summary header reads
+   "No issues found, for adviser review".
+2. **Change the date.** Dates are UK day-first (DD/MM/YYYY; the box shows "Read as 1 Dec 2026").
+   Type `01/12/2026` and the page explains the effect before you run anything, for example
+   "the required months are Jun-Nov 2026; November is missing". Run it to see the issues.
+3. **Try a faulty scenario**, such as `missing_month`, `missing_statement` or `wrong_period`. The
+   summary header counts Pass / Issue / Cannot tell and shows the required period and the counted
+   annual figure against the configured threshold.
+4. **Read the rule cards.** Each has a plain-English result first; the paragraph citation and sources
+   are in small print. Choose a source to open that page in the viewer with the box highlighted.
+5. **Work the gap checklist.** Tick items off, then press "Copy client request" to copy a polite
+   message listing exactly which documents are missing. It asks for documents only and gives no advice.
+6. **Open the extracted facts.** They are grouped into Employer letter, Payslips and Bank statements
+   (collapsible), with key fields shown first and "Show all fields" for the rest.
+7. **Upload your own synthetic set** (the "Upload" tab): select the `synth_*` PDFs, plus the
+   `synth_<scenario>_truth.json` beside them (`python -m fmdesk generate --scenario good_a --out data/synthetic`),
+   and the details are pre-filled from it. Otherwise enter them yourself.
+8. **Finish.** Download the evidence bundle and draft file note, then sign off with 2-4 letter
+   initials. Time, initials, rule-set version and counts go to `data/demo/audit_log.jsonl`
+   (git-ignored; no names or document values). If any result is "Cannot tell", a waiver reason is
+   required. Set `FMDESK_DEMO_DIR` to move the data folder.
 
 Fact-by-fact confirmation (CLAUDE.md section 3, rule 6) is not modelled yet in this demo.

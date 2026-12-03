@@ -3,198 +3,547 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>FM Evidence Desk - demo</title>
 <style>
-  :root { --bg:#f6f7f9; --ink:#1b2430; --mut:#5a6677; --line:#d9dee6; --card:#fff;
-          --ok:#1e7a3c; --bad:#b3261e; --warn:#8a5a00; --info:#33507a; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:14px/1.45 system-ui, Segoe UI, sans-serif; background:var(--bg); color:var(--ink); }
-  #banner { position:sticky; top:0; z-index:10; background:#b3261e; color:#fff; text-align:center;
-            font-weight:700; font-size:18px; padding:10px 8px; letter-spacing:.3px; }
-  main { max-width:1200px; margin:0 auto; padding:16px; }
-  section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:14px 0; }
-  h2 { margin:0 0 8px; font-size:16px; }
-  label { display:inline-block; margin:4px 10px 4px 0; color:var(--mut); }
-  select, input, textarea, button { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
-  button { background:var(--info); color:#fff; border-color:var(--info); cursor:pointer; }
-  button.secondary { background:#fff; color:var(--info); }
-  a.btn { display:inline-block; margin:2px 6px 2px 0; padding:6px 10px; border:1px solid var(--info); border-radius:6px; color:var(--info); text-decoration:none; }
-  table { border-collapse:collapse; width:100%; font-size:13px; }
-  th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { color:var(--mut); font-weight:600; }
-  .badge { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:700; color:#fff; }
-  .PASS { background:var(--ok); } .DEFECT { background:var(--bad); } .CANNOT { background:var(--warn); } .OUT { background:var(--mut); }
-  .rule { border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin:6px 0; }
-  .cite, .mut { color:var(--mut); font-size:12px; }
-  .gap { border-left:4px solid var(--warn); padding:4px 10px; margin:6px 0; background:#fffaf0; }
-  .gap.missing, .gap.inconsistent { border-color:var(--bad); background:#fff5f4; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media (max-width:900px){ .grid{grid-template-columns:1fr;} }
-  iframe { width:100%; height:480px; border:1px solid var(--line); border-radius:6px; background:#fff; }
-  .notice { background:#eef3fa; border:1px solid #c9d6ea; border-radius:6px; padding:8px 10px; }
-  #err { color:var(--bad); font-weight:600; }
-  .scroll { max-height:480px; overflow:auto; }
+  :root {
+    --bg:#f3f5f9; --surface:#ffffff; --surface-2:#f8f9fc; --ink:#14203a; --ink-2:#44506a; --mut:#6b768c;
+    --line:#dde2ec; --navy:#14264a; --navy-ink:#ffffff; --accent:#a8741f; --accent-soft:#f7edd9;
+    --ok:#1b6b3a; --ok-bg:#e6f3ea; --bad:#a3271f; --bad-bg:#fbebe9; --warn:#8a5a00; --warn-bg:#fdf3dc;
+    --info-bg:#eaf0fa; --shadow:0 1px 2px rgba(20,32,58,.06), 0 4px 14px rgba(20,32,58,.05);
+    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0d1424; --surface:#151e33; --surface-2:#1a2540; --ink:#e8ecf5; --ink-2:#b7c0d4; --mut:#8e9ab3;
+      --line:#2a3552; --navy:#0a1224; --navy-ink:#e8ecf5; --accent:#d9a84e; --accent-soft:#2b2414;
+      --ok:#58c07f; --ok-bg:#12281c; --bad:#f08278; --bad-bg:#2d1714; --warn:#e4b04a; --warn-bg:#2b2211;
+      --info-bg:#16233f; --shadow:0 1px 2px rgba(0,0,0,.4);
+    }
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font:15px/1.55 var(--sans); background:var(--bg); color:var(--ink); }
+  h1,h2,h3 { font-family:var(--serif); font-weight:600; margin:0; color:var(--ink); letter-spacing:.1px; }
+  h2 { font-size:20px; } h3 { font-size:16px; }
+  a { color:var(--accent); }
+  button, input, select, textarea { font:inherit; color:inherit; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
+
+  .demo-bar { background:var(--navy); color:var(--navy-ink); font-size:13px; letter-spacing:.3px;
+              display:flex; gap:10px; justify-content:center; align-items:center; padding:7px 12px; flex-wrap:wrap; }
+  .demo-bar b { background:var(--accent); color:#fff; padding:2px 10px; border-radius:999px; font-weight:600; }
+  .demo-bar span { opacity:.8; }
+  header.top { background:var(--surface); border-bottom:1px solid var(--line); }
+  .wrap { max-width:1240px; margin:0 auto; padding:0 24px; }
+  .top .wrap { display:flex; align-items:center; gap:14px; padding-top:16px; padding-bottom:16px; }
+  .mark { width:38px; height:38px; border-radius:9px; background:var(--navy); color:var(--navy-ink); display:grid;
+          place-items:center; font-family:var(--serif); font-weight:700; border-bottom:3px solid var(--accent); }
+  .top h1 { font-size:21px; } .top .tag { color:var(--mut); font-size:13px; }
+  main.wrap { padding-top:24px; padding-bottom:40px; }
+
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow);
+          padding:22px 24px; margin:0 0 20px; }
+  .card > header { display:flex; align-items:baseline; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+  .step { font:600 12px var(--sans); color:var(--accent); text-transform:uppercase; letter-spacing:.08em; }
+  .sub { color:var(--mut); font-size:13px; }
+
+  .tabs { display:inline-flex; background:var(--surface-2); border:1px solid var(--line); border-radius:9px; padding:3px; margin-bottom:16px; }
+  .tabs button { border:0; background:none; padding:7px 16px; border-radius:7px; cursor:pointer; color:var(--ink-2); font-weight:500; }
+  .tabs button[aria-selected="true"] { background:var(--navy); color:var(--navy-ink); }
+  .form { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px 18px; align-items:start; }
+  .field label { display:block; font-weight:600; font-size:13px; margin-bottom:5px; color:var(--ink-2); }
+  .field input, .field select, textarea {
+    width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:var(--surface); }
+  .field input[aria-invalid="true"] { border-color:var(--bad); }
+  .hint { font-size:12.5px; color:var(--mut); margin-top:4px; min-height:18px; }
+  .hint.err { color:var(--bad); font-weight:600; }
+  .span-all { grid-column:1 / -1; }
+  .drop { border:1.5px dashed var(--line); border-radius:10px; padding:16px; background:var(--surface-2); }
+  .drop input { width:100%; margin-top:6px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:9px 18px; border-radius:8px; cursor:pointer;
+         border:1px solid var(--navy); background:var(--navy); color:var(--navy-ink); font-weight:600; text-decoration:none; }
+  .btn:hover { filter:brightness(1.15); }
+  .btn.secondary { background:var(--surface); color:var(--ink); border-color:var(--line); }
+  .btn.secondary:hover { border-color:var(--accent); filter:none; }
+  .btn.accent { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn:disabled { opacity:.55; cursor:not-allowed; }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:16px; }
+  #err { color:var(--bad); font-weight:600; min-height:20px; }
+
+  .explain { border-left:4px solid var(--accent); background:var(--accent-soft); padding:10px 14px; border-radius:0 8px 8px 0;
+             font-size:14px; margin-top:12px; }
+  .explain.ok { border-color:var(--ok); background:var(--ok-bg); }
+  .explain.bad { border-color:var(--warn); background:var(--warn-bg); }
+
+  /* summary */
+  .summary { padding:0; overflow:hidden; }
+  .summary .head { display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between;
+                   padding:22px 24px; border-bottom:1px solid var(--line); }
+  .summary .head.ok { background:linear-gradient(0deg,var(--ok-bg),var(--surface)); }
+  .summary .head.review { background:linear-gradient(0deg,var(--warn-bg),var(--surface)); }
+  .headline { font:600 26px var(--serif); } .headline small { display:block; font:400 13px var(--sans); color:var(--mut); margin-top:2px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; }
+  .chip { padding:6px 14px; border-radius:999px; font-weight:600; font-size:13px; }
+  .chip.pass { background:var(--ok-bg); color:var(--ok); } .chip.defect { background:var(--bad-bg); color:var(--bad); }
+  .chip.cannot_tell { background:var(--warn-bg); color:var(--warn); }
+  .facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); }
+  .fact { padding:14px 24px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .fact .k { font-size:12px; color:var(--mut); text-transform:uppercase; letter-spacing:.06em; }
+  .fact .v { font:600 17px var(--serif); margin-top:2px; }
+  .fact .s { font-size:12.5px; color:var(--mut); }
+  .gauge { height:6px; border-radius:3px; background:var(--line); margin-top:7px; overflow:hidden; }
+  .gauge > i { display:block; height:100%; background:var(--ok); } .gauge.below > i { background:var(--bad); }
+  .summary .explain { margin:16px 24px 10px; }
+  .notice { font-size:12.5px; color:var(--mut); padding:0 24px 14px; }
+
+  /* rule cards */
+  .filters { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+  .filters button { border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:4px 13px; cursor:pointer; font-size:13px; color:var(--ink-2); }
+  .filters button[aria-pressed="true"] { background:var(--navy); color:var(--navy-ink); border-color:var(--navy); }
+  .rule { border:1px solid var(--line); border-left:5px solid var(--mut); border-radius:10px; padding:14px 16px; margin:0 0 10px; background:var(--surface); }
+  .rule.pass { border-left-color:var(--ok); } .rule.defect { border-left-color:var(--bad); }
+  .rule.cannot_tell { border-left-color:var(--warn); }
+  .rule .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .pill { display:inline-block; padding:2px 11px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.03em; }
+  .pill.pass { background:var(--ok-bg); color:var(--ok); } .pill.defect { background:var(--bad-bg); color:var(--bad); }
+  .pill.cannot_tell { background:var(--warn-bg); color:var(--warn); } .pill.out_of_scope { background:var(--info-bg); color:var(--ink-2); }
+  .rule .title { font-weight:600; }
+  .rule .what { color:var(--mut); font-size:13px; margin:2px 0 6px; }
+  .rule .msg { margin:6px 0; }
+  .rule ul { margin:6px 0 6px 18px; padding:0; color:var(--ink-2); font-size:14px; }
+  .fine { font-size:12px; color:var(--mut); margin-top:8px; }
+  .fine .src { border:0; background:none; padding:0; color:var(--accent); cursor:pointer; text-decoration:underline; font-size:12px; }
+
+  /* gap checklist */
+  .gap { display:flex; gap:12px; padding:11px 4px; border-bottom:1px solid var(--line); align-items:flex-start; cursor:pointer; }
+  .gap:last-child { border-bottom:0; }
+  .gap input { margin-top:5px; width:18px; height:18px; accent-color:var(--navy); }
+  .gap.done .gtext { text-decoration:line-through; color:var(--mut); }
+  .tag { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; padding:1px 8px; border-radius:4px; margin-right:8px; }
+  .tag.missing { background:var(--bad-bg); color:var(--bad); } .tag.inconsistent { background:var(--warn-bg); color:var(--warn); }
+  .tag.cannot_tell, .tag.manual_check { background:var(--info-bg); color:var(--ink-2); }
+  .progress { font-size:13px; color:var(--mut); margin-bottom:6px; }
+  .request { margin-top:18px; border:1px solid var(--line); border-radius:10px; background:var(--surface-2); padding:14px 16px; }
+  .request pre { white-space:pre-wrap; font:14px/1.55 var(--sans); margin:10px 0; padding:12px 14px; background:var(--surface);
+                 border:1px solid var(--line); border-radius:8px; max-height:320px; overflow:auto; }
+  .empty { color:var(--ink-2); padding:8px 0; }
+
+  /* evidence */
+  .evidence { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:20px; align-items:start; }
+  @media (max-width:1060px) { .evidence { grid-template-columns:1fr; } }
+  details.doc-card { border:1px solid var(--line); border-radius:10px; margin-bottom:10px; background:var(--surface); }
+  details.doc-card > summary { cursor:pointer; padding:12px 16px; font-weight:600; display:flex; gap:10px; align-items:center; list-style:none; }
+  details.doc-card > summary::-webkit-details-marker { display:none; }
+  details.doc-card > summary::before { content:"\25B8"; color:var(--accent); transition:transform .15s; }
+  details.doc-card[open] > summary::before { transform:rotate(90deg); }
+  .count { margin-left:auto; font-weight:400; color:var(--mut); font-size:13px; }
+  .doc-body { padding:2px 16px 14px; }
+  .doc-sub { margin-top:12px; }
+  .doc-sub h4 { margin:0 0 4px; font:600 13px var(--sans); color:var(--ink-2); display:flex; gap:10px; align-items:center; }
+  .doc-sub h4 a { font-weight:400; font-size:12px; }
+  table.kv { width:100%; border-collapse:collapse; font-size:14px; }
+  table.kv td { padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; }
+  table.kv td:first-child { color:var(--mut); width:34%; }
+  table.kv td.last { text-align:right; white-space:nowrap; }
+  .link { border:1px solid var(--line); background:var(--surface-2); color:var(--accent); cursor:pointer; border-radius:6px; padding:1px 8px; font-size:12px; }
+  .link:hover { border-color:var(--accent); }
+  tr.sel td { background:var(--accent-soft); }
+  .toggle { font-size:12.5px; margin-top:8px; background:none; border:0; color:var(--accent); cursor:pointer; padding:0; }
+  .viewer { position:sticky; top:12px; }
+  .viewer .frame { border:1px solid var(--line); border-radius:10px; background:var(--surface-2); height:640px; overflow:auto; }
+  .viewer img { display:block; width:100%; background:#fff; }
+  .viewer .ph { color:var(--mut); padding:60px 24px; text-align:center; }
+  .viewer .cap { font-size:13px; margin-bottom:8px; color:var(--ink-2); }
+
+  /* finish */
+  .finish { display:grid; grid-template-columns:1fr 1.4fr; gap:28px; }
+  @media (max-width:900px) { .finish { grid-template-columns:1fr; } }
+  .finish h3 { margin-bottom:8px; }
+  .dl { display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
+  table.log { width:100%; border-collapse:collapse; font-size:13px; margin-top:12px; }
+  table.log th, table.log td { text-align:left; padding:5px 6px; border-bottom:1px solid var(--line); }
+  .okmsg { color:var(--ok); font-weight:600; } .errmsg { color:var(--bad); font-weight:600; }
+  #toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:var(--navy); color:var(--navy-ink);
+           padding:10px 20px; border-radius:8px; opacity:0; pointer-events:none; transition:opacity .2s; z-index:50; }
+  #toast.show { opacity:1; }
+  footer { color:var(--mut); font-size:12.5px; text-align:center; padding:0 24px 32px; }
 </style>
 </head>
 <body>
-<div id="banner">Demo — synthetic data only</div>
-<main>
-  <section>
-    <h2>1. Choose evidence</h2>
-    <div>
-      <label>Synthetic scenario <select id="scenario"></select></label>
-      <label>Reader <select id="provider"></select></label>
-      <button id="runScenario">Run scenario</button>
-      <span class="mut" id="scDesc"></span>
+<div class="demo-bar" role="note"><b>Demo — synthetic data only</b><span>Invented people and documents. Runs on this machine; nothing is sent anywhere.</span></div>
+<header class="top"><div class="wrap">
+  <div class="mark" aria-hidden="true">FM</div>
+  <div><h1>FM Evidence Desk</h1><div class="tag">Financial evidence checking for Appendix FM-SE &middot; prepared for adviser review</div></div>
+</div></header>
+
+<main class="wrap">
+  <section class="card" id="choose" aria-labelledby="h-choose">
+    <header><span class="step">Step 1</span><h2 id="h-choose">Choose the evidence</h2></header>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabScenario" aria-selected="true" aria-controls="paneScenario">Synthetic scenario</button>
+      <button role="tab" id="tabUpload" aria-selected="false" aria-controls="paneUpload">Upload a synthetic set</button>
     </div>
-    <hr>
-    <div>
-      <b>Or upload a synthetic document set</b> (file names must start with <code>synth_</code>)<br>
-      <label>Files <input type="file" id="files" multiple accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff"></label>
-      <label>Named person <input id="sponsor" placeholder="as on the application"></label>
-      <label>Category <select id="category"><option>A</option><option>B</option></select></label>
-      <label>Application date <input type="date" id="appdate"></label>
-      <button id="runUpload" class="secondary">Upload and check</button>
+
+    <div id="paneScenario" role="tabpanel">
+      <div class="form">
+        <div class="field span-all"><label for="scenario">Scenario</label><select id="scenario"></select>
+          <div class="hint" id="scDesc"></div></div>
+      </div>
     </div>
-    <p id="err"></p>
+    <div id="paneUpload" role="tabpanel" hidden>
+      <div class="drop">
+        <label for="files"><b>Synthetic documents</b> (file names start with <code>synth_</code>). Include the <code>*_truth.json</code> file to pre-fill the details below.</label>
+        <input type="file" id="files" multiple accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.json">
+        <div class="hint" id="upNote"></div>
+      </div>
+    </div>
+
+    <div class="form" style="margin-top:16px">
+      <div class="field"><label for="sponsor">Named person</label><input id="sponsor" autocomplete="off" placeholder="as on the application"></div>
+      <div class="field"><label for="category">Category</label>
+        <select id="category"><option value="A">A: salaried, 6 months</option><option value="B">B: shorter service</option></select></div>
+      <div class="field"><label for="appdate">Application date</label>
+        <input id="appdate" inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" maxlength="10" aria-describedby="dateHint">
+        <div class="hint" id="dateHint">Day first: DD/MM/YYYY</div></div>
+      <div class="field"><label for="provider">Reader</label><select id="provider"></select>
+        <div class="hint">Automatic uses the PDF text layer, with local OCR for scans.</div></div>
+    </div>
+    <div id="periodNote" aria-live="polite"></div>
+    <div class="actions"><button class="btn" id="run">Check evidence</button><span id="err" role="alert"></span></div>
   </section>
 
   <div id="result" hidden>
-    <section class="notice" id="notice"></section>
-    <section><h2>Documents</h2><div id="docs"></div></section>
+    <section class="card summary" id="summary" aria-label="Case summary"></section>
 
-    <div class="grid">
-      <section>
-        <h2>2. Extracted facts and sources</h2>
-        <div class="mut">Click a source to open the page in the viewer. Box = x0, top, x1, bottom in PDF points.</div>
-        <div class="scroll"><table id="facts"><thead><tr><th>Document</th><th>Field</th><th>Value</th><th>Source</th></tr></thead><tbody></tbody></table></div>
-      </section>
-      <section>
-        <h2>Source viewer</h2>
-        <div class="mut" id="viewerLabel">No source selected.</div>
-        <iframe id="viewer" title="source document"></iframe>
-      </section>
-    </div>
-
-    <section><h2>3. Rule results (each with its citation)</h2><div id="rules"></div></section>
-    <section><h2>4. Gap list</h2><div id="gaps"></div></section>
-
-    <section>
-      <h2>5. Downloads</h2>
-      <a class="btn" id="dlBundle">Evidence bundle (PDF)</a>
-      <a class="btn" id="dlNotePdf">File note (PDF)</a>
-      <a class="btn" id="dlNoteMd">File note (text)</a>
+    <section class="card" aria-labelledby="h-rules">
+      <header><span class="step">Step 2</span><h2 id="h-rules">Rule results</h2><span class="sub">Each result is for the adviser to review; none is a view on the application.</span></header>
+      <div class="filters" id="ruleFilters"></div>
+      <div id="rules"></div>
     </section>
 
-    <section>
-      <h2>6. Adviser sign-off</h2>
-      <div class="mut">Records initials and time in a local audit log (counts and ids only, no document content).</div>
-      <label>Initials <input id="initials" maxlength="4" size="6"></label>
-      <span id="waiverBox" hidden><label>Waiver reason (rule results marked CANNOT TELL) <input id="waiver" size="46" maxlength="300"></label></span>
-      <button id="signoff">Sign off</button>
-      <p id="signMsg"></p>
-      <table id="signTable" hidden><thead><tr><th>Time (UTC)</th><th>Initials</th><th>Open gaps</th><th>Waiver</th></tr></thead><tbody></tbody></table>
+    <section class="card" aria-labelledby="h-gaps">
+      <header><span class="step">Step 3</span><h2 id="h-gaps">Gap checklist</h2><span class="sub">Tick items off as they are dealt with.</span></header>
+      <div class="progress" id="gapProgress"></div>
+      <div id="gaps"></div>
+      <div class="request" id="requestBox" hidden>
+        <h3>Message to the client</h3>
+        <div class="sub">Lists only documents that are missing. Edit it before sending; it is not advice.</div>
+        <pre id="requestText"></pre>
+        <button class="btn accent" id="copyReq">Copy client request</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-evidence">
+      <header><span class="step">Step 4</span><h2 id="h-evidence">Extracted facts and sources</h2><span class="sub">Open a card, then choose a source to see the page with the box highlighted.</span></header>
+      <div class="evidence">
+        <div id="facts"></div>
+        <div class="viewer"><div class="cap" id="viewerCap">No source selected.</div>
+          <div class="frame" id="frame"><div class="ph">Choose a source link to show the page here.</div></div></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-finish">
+      <header><span class="step">Final step</span><h2 id="h-finish">Download and sign off</h2></header>
+      <div class="finish">
+        <div><h3>Downloads</h3><div class="dl">
+          <a class="btn secondary" id="dlBundle">Evidence bundle (PDF)</a>
+          <a class="btn secondary" id="dlNotePdf">Draft file note (PDF)</a>
+          <a class="btn secondary" id="dlNoteMd">Draft file note (text)</a></div></div>
+        <div><h3>Adviser sign-off</h3>
+          <div class="sub" style="margin-bottom:10px">Records initials, time and counts in a local audit log; no names or document values.</div>
+          <div class="form" style="grid-template-columns:130px 1fr">
+            <div class="field"><label for="initials">Initials</label><input id="initials" maxlength="4" autocomplete="off"></div>
+            <div class="field" id="waiverBox" hidden><label for="waiver">Waiver reason</label>
+              <textarea id="waiver" rows="2" maxlength="300" placeholder="Why can this be signed off with items marked Cannot tell?"></textarea>
+              <div class="hint" id="waiverHint"></div></div>
+          </div>
+          <div class="actions"><button class="btn" id="signoff">Sign off</button><span id="signMsg" aria-live="polite"></span></div>
+          <table class="log" id="signTable" hidden><thead><tr><th>When</th><th>Initials</th><th>Open gaps</th><th>Waiver</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
     </section>
   </div>
 </main>
+<footer>FM Evidence Desk demo &middot; draft output for adviser review, not legal advice &middot; every paragraph reference is for a solicitor to verify.</footer>
+<div id="toast" role="status"></div>
+
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
-let run = null;
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+let run = null, scenarios = [], mode = "scenario", uploaded = [], truth = null, ruleFilter = "all", selField = null;
 
-function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined && text !== null) e.textContent = text; if (cls) e.className = cls; return e; }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2200); }
 async function api(url, opts) {
   const r = await fetch(url, opts);
   const body = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(typeof body.detail === "string" ? body.detail : Array.isArray(body.detail) ? body.detail.map((d) => d.msg).join("; ") : "Request failed (" + r.status + ")");
   return body;
 }
-function fail(e) { $("err").textContent = e.message; }
+const post = (url, data) => api(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
 
+/* ---- UK dates (day first) ---- */
+function parseUK(text) {
+  const s = (text || "").trim(); let m;
+  if ((m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/.exec(s))) return mk(+m[3], +m[2], +m[1]);
+  if ((m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s))) return mk(+m[1], +m[2], +m[3]);
+  return null;
+}
+function mk(y, mo, d) { const t = new Date(Date.UTC(y, mo - 1, d)); return t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d ? { y, mo, d } : null; }
+const showUK = (p) => p.d + " " + MONTHS[p.mo - 1] + " " + p.y;
+function fmtWhen(iso) { const d = new Date(iso); return isNaN(d) ? iso : d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear() + ", " + String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0") + " UTC"; }
+const gbp = (v) => "£" + Number(v).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function checkDate() {
+  const h = $("dateHint"), i = $("appdate"), v = i.value.trim();
+  if (!v) { i.removeAttribute("aria-invalid"); h.className = "hint"; h.textContent = "Day first: DD/MM/YYYY"; return null; }
+  const p = parseUK(v);
+  if (!p) { i.setAttribute("aria-invalid", "true"); h.className = "hint err"; h.textContent = "Not a valid date. Use DD/MM/YYYY, for example 01/12/2026 for 1 December 2026."; return null; }
+  i.removeAttribute("aria-invalid"); h.className = "hint"; h.textContent = "Read as " + showUK(p); return p;
+}
+
+/* ---- setup ---- */
 async function init() {
   const [sc, pr] = await Promise.all([api("/api/scenarios"), api("/api/providers")]);
-  sc.forEach((s) => { const o = el("option", s.name); o.value = s.name; o.title = s.description; $("scenario").appendChild(o); });
-  const desc = () => { const s = sc.find((x) => x.name === $("scenario").value); $("scDesc").textContent = s ? s.description : ""; };
-  $("scenario").onchange = desc; desc();
+  scenarios = sc;
+  sc.forEach((s) => { const o = el("option", s.name); o.value = s.name; $("scenario").appendChild(o); });
   pr.forEach((p) => { const o = el("option", p.label + (p.available ? "" : " (not installed)")); o.value = p.name; o.disabled = !p.available; $("provider").appendChild(o); });
-  $("runScenario").onclick = () => start(() => api("/api/runs", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ scenario: $("scenario").value, provider: $("provider").value }) }));
-  $("runUpload").onclick = () => start(() => {
-    const fd = new FormData();
-    [...$("files").files].forEach((f) => fd.append("files", f));
-    fd.append("sponsor_name", $("sponsor").value); fd.append("category", $("category").value);
-    fd.append("application_date", $("appdate").value); fd.append("provider", $("provider").value);
-    return api("/api/runs/upload", { method: "POST", body: fd });
-  });
-  $("signoff").onclick = signoff;
+  $("scenario").onchange = applyScenario;
+  $("tabScenario").onclick = () => setMode("scenario"); $("tabUpload").onclick = () => setMode("upload");
+  $("files").onchange = onFiles;
+  let t; const again = () => { checkDate(); clearTimeout(t); t = setTimeout(refreshPeriod, 250); };
+  $("appdate").oninput = again; $("category").onchange = again;
+  $("run").onclick = start; $("signoff").onclick = signoff; $("copyReq").onclick = copyRequest;
+  applyScenario();
+}
+function setMode(m) {
+  mode = m;
+  $("tabScenario").setAttribute("aria-selected", String(m === "scenario")); $("tabUpload").setAttribute("aria-selected", String(m === "upload"));
+  $("paneScenario").hidden = m !== "scenario"; $("paneUpload").hidden = m !== "upload";
+  $("err").textContent = "";
+  if (m === "scenario") applyScenario(); else if (!uploaded.length) $("periodNote").replaceChildren();
+}
+function fill(pre) { $("sponsor").value = pre.sponsor_name; $("category").value = pre.category; $("appdate").value = pre.application_date; checkDate(); }
+function showExplain(ex) {
+  const box = $("periodNote"); box.replaceChildren();
+  if (ex && ex.text) box.appendChild(el("div", ex.text, "explain " + (ex.ok ? "ok" : "bad")));
+}
+function applyScenario() {
+  const s = scenarios.find((x) => x.name === $("scenario").value); if (!s) return;
+  $("scDesc").textContent = s.description; fill(s.prefill); showExplain(s.period);
+}
+async function onFiles() {
+  uploaded = [...$("files").files]; truth = null;
+  const names = uploaded.map((f) => f.name);
+  const tf = uploaded.find((f) => /^synth_.+_truth\.json$/.test(f.name));
+  if (tf) { try { truth = JSON.parse(await tf.text()); } catch (e) { truth = null; } }
+  try {
+    const r = await post("/api/prefill", { filenames: names, truth });
+    if (r.matched) { fill(r); showExplain(r.period); $("upNote").textContent = "Pre-filled from " + (truth ? "the truth file" : "the recognised synthetic set") + ". You can change any detail."; }
+    else { $("upNote").textContent = "This set was not recognised: enter the named person, category and application date yourself."; $("periodNote").replaceChildren(); }
+  } catch (e) { $("upNote").textContent = e.message; }
+}
+async function refreshPeriod() {
+  if (!checkDate()) return;
+  if (mode === "upload" && !uploaded.length) return;
+  try {
+    const body = { application_date: $("appdate").value, category: $("category").value };
+    if (mode === "scenario") body.scenario = $("scenario").value; else body.filenames = uploaded.map((f) => f.name);
+    showExplain(await post("/api/period", body));
+  } catch (e) { $("periodNote").replaceChildren(el("div", e.message, "explain bad")); }
 }
 
-async function start(fn) {
-  $("err").textContent = "Working...";
-  try { run = await fn(); $("err").textContent = ""; render(); } catch (e) { fail(e); }
+async function start() {
+  $("err").textContent = "";
+  if (!checkDate()) { $("err").textContent = "Enter the application date as DD/MM/YYYY."; return; }
+  if (!$("sponsor").value.trim()) { $("err").textContent = "Enter the named person."; return; }
+  $("run").disabled = true; $("run").textContent = "Checking...";
+  try {
+    if (mode === "scenario") {
+      run = await post("/api/runs", { scenario: $("scenario").value, provider: $("provider").value, application_date: $("appdate").value,
+        sponsor_name: $("sponsor").value, category: $("category").value });
+    } else {
+      if (!uploaded.length) throw new Error("Choose the synthetic documents to upload.");
+      const fd = new FormData();
+      uploaded.forEach((f) => fd.append("files", f));
+      fd.append("sponsor_name", $("sponsor").value); fd.append("category", $("category").value);
+      fd.append("application_date", $("appdate").value); fd.append("provider", $("provider").value);
+      run = await api("/api/runs/upload", { method: "POST", body: fd });
+    }
+    selField = null; ruleFilter = "all"; render();
+  } catch (e) { $("err").textContent = e.message; }
+  finally { $("run").disabled = false; $("run").textContent = "Check evidence"; }
 }
+
+/* ---- results ---- */
+const WHAT = {
+  "FMSE-1A": "Are the bank statements in the right form, in the named person's name, for the right period?",
+  "FMSE-1BB": "Does each payslip show the employer's name (or is there a letter covering this)?",
+  "FMSE-28DAY": "Is the evidence dated close enough to the application date?",
+  "FMSE-2A": "Is there a payslip in the named person's name for every required month?",
+  "FMSE-2B": "Does the employer letter contain what is asked for and agree with the payslips?",
+  "FMSE-2C": "Do the bank statements cover the same months and show the salary payments?",
+  "FMSE-CAT-A-FIGURE": "What annual figure do the payslips support?",
+  "FMSE-CAT-B-FIGURE": "What annual figure does the current salary support?",
+  "FMSE-1N": "Do the payslip net amounts agree with the credits on the bank statements?",
+  "FMSE-THRESHOLD": "How does the counted figure compare with the configured threshold?",
+};
+const PILL = { pass: "Pass", defect: "Issue", cannot_tell: "Cannot tell", out_of_scope: "Manual check" };
 
 function render() {
   $("result").hidden = false;
-  $("notice").textContent = run.notice + " Case " + run.case.case_id + ", category " + run.case.category + ", reader: " + run.provider + ".";
-  const docs = $("docs"); docs.replaceChildren();
-  run.documents.forEach((d) => { const a = el("a", d.role + ": " + d.covers); a.href = d.url; a.target = "_blank"; a.className = "btn"; docs.appendChild(a); });
-  run.errors.forEach((m) => docs.appendChild(el("div", "Not read: " + m, "mut")));
-
-  const tb = $("facts").querySelector("tbody"); tb.replaceChildren();
-  run.fields.forEach((f) => {
-    const tr = el("tr");
-    tr.append(el("td", f.doc_id.replace(/^synth_/, "").slice(-26)), el("td", f.name), el("td", f.value));
-    const td = el("td"); const a = el("a", "p." + f.page + (f.bbox ? " [" + f.bbox.map((v) => Math.round(v)).join(",") + "]" : ""));
-    a.href = "#"; a.onclick = (ev) => { ev.preventDefault(); openSource(f); };
-    td.appendChild(a); if (f.confidence != null) td.appendChild(el("span", " conf " + f.confidence, "mut"));
-    tr.appendChild(td); tb.appendChild(tr);
-  });
-
-  const rules = $("rules"); rules.replaceChildren();
-  run.rules.forEach((r) => {
-    const box = el("div", undefined, "rule");
-    const cls = r.status === "pass" ? "PASS" : r.status === "defect" ? "DEFECT" : r.status === "cannot_tell" ? "CANNOT" : "OUT";
-    const head = el("div"); head.append(el("span", r.label, "badge " + cls), el("b", "  " + r.rule_id + "  " + r.title));
-    box.append(head, el("div", "cites: " + r.citation + "  (" + r.review_status + ")", "cite"), el("div", r.message));
-    r.items.forEach((i) => box.appendChild(el("div", "- " + i, "mut")));
-    if (r.sources.length) box.appendChild(el("div", "sources: " + r.sources.slice(0, 3).join(", ") + (r.sources.length > 3 ? " (+" + (r.sources.length - 3) + " more)" : ""), "cite"));
-    rules.appendChild(box);
-  });
-
-  const gaps = $("gaps"); gaps.replaceChildren();
-  if (!run.gaps.length) gaps.appendChild(el("div", "No gaps recorded against the rules in this slice."));
-  run.gaps.forEach((g, n) => {
-    const b = el("div", undefined, "gap " + g.kind);
-    b.append(el("div", (n + 1) + ". [" + g.kind.toUpperCase() + "] " + g.text), el("div", "rules " + g.rule_ids.join(", ") + "; " + g.citations.join("; "), "cite"));
-    gaps.appendChild(b);
-  });
-
+  renderSummary(); renderRules(); renderGaps(); renderFacts();
   $("dlBundle").href = run.downloads.bundle; $("dlNotePdf").href = run.downloads.file_note_pdf; $("dlNoteMd").href = run.downloads.file_note_md;
-  $("waiverBox").hidden = !run.needs_waiver; $("signMsg").textContent = "";
-  renderSign();
-  $("result").scrollIntoView({ behavior: "smooth" });
+  const ct = run.summary.counts.cannot_tell;
+  $("waiverBox").hidden = !run.needs_waiver;
+  $("waiverHint").textContent = ct + " result" + (ct === 1 ? " is" : "s are") + " marked Cannot tell: a reason is needed to sign off.";
+  $("signMsg").textContent = ""; renderSign();
+  $("frame").replaceChildren(el("div", "Choose a source link to show the page here.", "ph")); $("viewerCap").textContent = "No source selected.";
+  $("summary").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderSummary() {
+  const s = run.summary, c = run.case, box = $("summary"); box.replaceChildren();
+  const head = el("div", undefined, "head " + s.tone);
+  const h = el("div", undefined, "headline"); h.append(s.headline, el("small", "Case " + c.case_id + " · reader: " + run.provider));
+  const chips = el("div", undefined, "chips");
+  chips.append(el("span", s.counts.pass + " Pass", "chip pass"), el("span", s.counts.defect + (s.counts.defect === 1 ? " Issue" : " Issues"), "chip defect"),
+    el("span", s.counts.cannot_tell + " Cannot tell", "chip cannot_tell"));
+  head.append(h, chips); box.appendChild(head);
+
+  const facts = el("div", undefined, "facts");
+  const add = (k, v, sub, extra) => { const f = el("div", undefined, "fact"); f.append(el("div", k, "k"), el("div", v, "v")); if (sub) f.appendChild(el("div", sub, "s")); if (extra) f.appendChild(extra); facts.appendChild(f); };
+  add("Named person", c.sponsor_name, "Category " + c.category);
+  add("Application date", c.application_date_display);
+  const n = run.period.required_months.length;
+  add("Required period", s.required_period || "Not known yet", n ? n + (n === 1 ? " month" : " months") : "");
+  let g = null;
+  if (s.counted_figure) { g = el("div", undefined, "gauge" + (s.figure_vs_threshold === "below" ? " below" : "")); const i = el("i"); i.style.width = Math.min(100, Math.round((s.counted_figure / s.threshold) * 100)) + "%"; g.appendChild(i); }
+  add("Counted annual figure", s.counted_figure ? gbp(s.counted_figure) : "Not available", "Threshold " + gbp(s.threshold) + " (" + s.threshold_cohort + ")", g);
+  box.appendChild(facts);
+  box.appendChild(el("div", run.period.text, "explain " + (run.period.ok ? "ok" : "bad")));
+  box.appendChild(el("div", run.notice, "notice"));
+  run.errors.forEach((m) => box.appendChild(el("div", "Not read: " + m, "notice")));
+}
+
+function renderRules() {
+  const f = $("ruleFilters"); f.replaceChildren();
+  const n = run.summary.counts, defs = [["all", "All"], ["defect", "Issues (" + n.defect + ")"], ["cannot_tell", "Cannot tell (" + n.cannot_tell + ")"], ["pass", "Pass (" + n.pass + ")"]];
+  defs.forEach(([k, label]) => { const b = el("button", label); b.setAttribute("aria-pressed", String(ruleFilter === k)); b.onclick = () => { ruleFilter = k; renderRules(); }; f.appendChild(b); });
+  const order = { defect: 0, cannot_tell: 1, out_of_scope: 2, pass: 3 };
+  const box = $("rules"); box.replaceChildren();
+  [...run.rules].sort((a, b) => order[a.status] - order[b.status]).filter((r) => ruleFilter === "all" || r.status === ruleFilter).forEach((r) => {
+    const card = el("div", undefined, "rule " + r.status);
+    const row = el("div", undefined, "row"); row.append(el("span", PILL[r.status], "pill " + r.status), el("span", r.title, "title"));
+    card.appendChild(row);
+    if (WHAT[r.rule_id]) card.appendChild(el("div", WHAT[r.rule_id], "what"));
+    card.appendChild(el("div", r.message, "msg"));
+    if (r.items.length) { const ul = el("ul"); r.items.forEach((i) => ul.appendChild(el("li", i))); card.appendChild(ul); }
+    const fine = el("div", undefined, "fine");
+    fine.append(r.citation + " · " + r.review_status + " · " + r.rule_id);
+    if (r.sources.length) {
+      fine.append(" · Sources: ");
+      r.sources.slice(0, 3).forEach((ref, i) => {
+        const fld = fieldForRef(ref); if (i) fine.append(", ");
+        if (fld) { const b = el("button", shortRef(ref), "src"); b.onclick = () => { openSource(fld); $("facts").scrollIntoView({ behavior: "smooth", block: "start" }); }; fine.appendChild(b); }
+        else fine.append(shortRef(ref));
+      });
+      if (r.sources.length > 3) fine.append(" (+" + (r.sources.length - 3) + " more)");
+    }
+    card.appendChild(fine); box.appendChild(card);
+  });
+  if (!box.children.length) box.appendChild(el("div", "Nothing in this view.", "empty"));
+}
+function fieldForRef(ref) {
+  const [doc, loc] = ref.split("#");
+  return run.fields.find((f) => f.doc_id === doc && f.name === loc) || run.fields.find((f) => f.doc_id === doc && loc && f.name.startsWith(loc.split("_")[0])) || run.fields.find((f) => f.doc_id === doc);
+}
+function docById(id) { return run.documents.find((d) => d.doc_id === id); }
+function shortRef(ref) { const [doc, loc] = ref.split("#"); const d = docById(doc); return (d ? d.title : doc) + (loc ? " (" + loc.replace(/_/g, " ") + ")" : ""); }
+
+/* gaps */
+const KIND = { missing: "Missing", inconsistent: "Check", cannot_tell: "Cannot tell", manual_check: "Manual check" };
+function renderGaps() {
+  const box = $("gaps"); box.replaceChildren();
+  const done = new Set();
+  const upd = () => { $("gapProgress").textContent = run.gaps.length ? done.size + " of " + run.gaps.length + " items dealt with" : ""; };
+  if (!run.gaps.length) box.appendChild(el("div", "No gaps recorded against the rules in this slice.", "empty"));
+  run.gaps.forEach((g, n) => {
+    const row = el("label", undefined, "gap"); const cb = el("input"); cb.type = "checkbox";
+    cb.onchange = () => { row.classList.toggle("done", cb.checked); cb.checked ? done.add(n) : done.delete(n); upd(); };
+    const body = el("div"); const t = el("div", undefined, "gtext"); t.append(el("span", KIND[g.kind] || g.kind, "tag " + g.kind), g.text);
+    body.append(t, el("div", g.citations.join(" · "), "fine")); row.append(cb, body); box.appendChild(row);
+  });
+  upd();
+  $("requestBox").hidden = !run.client_request; $("requestText").textContent = run.client_request;
+}
+async function copyRequest() {
+  const text = run.client_request;
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const ta = el("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+  toast("Client request copied");
+}
+
+/* facts, grouped by document */
+function groupOf(role) { return role === "Payslip" ? "Payslips" : role === "Bank statement" ? "Bank statements" : "Employer letter"; }
+function renderFacts() {
+  const box = $("facts"); const openState = {};
+  box.querySelectorAll("details").forEach((d) => { openState[d.dataset.g] = d.open; });
+  box.replaceChildren();
+  ["Employer letter", "Payslips", "Bank statements"].forEach((grp) => {
+    const docs = run.documents.filter((d) => groupOf(d.role) === grp);
+    if (!docs.length) return;
+    const det = el("details", undefined, "doc-card"); det.dataset.g = grp; det.open = grp in openState ? openState[grp] : grp !== "Bank statements";
+    const sum = el("summary"); sum.append(grp, el("span", docs.length + (docs.length === 1 ? " document" : " documents"), "count")); det.appendChild(sum);
+    const body = el("div", undefined, "doc-body"); const holder = el("div");
+    const draw = (showAll) => {
+      holder.replaceChildren();
+      docs.forEach((d) => {
+        const sub = el("div", undefined, "doc-sub"); const h = el("h4"); h.append(d.title);
+        const a = el("a", "open original"); a.href = d.url; a.target = "_blank"; a.rel = "noopener"; h.appendChild(a); sub.appendChild(h);
+        const tb = el("table", undefined, "kv");
+        run.fields.filter((f) => f.doc_id === d.doc_id && (showAll || f.key)).forEach((f) => {
+          const tr = el("tr"); if (selField === f) tr.className = "sel";
+          const src = el("td", undefined, "last"); const b = el("button", "p." + f.page + " ↗", "link"); b.title = "Show this on the page"; b.onclick = () => openSource(f); src.appendChild(b);
+          tr.append(el("td", f.name.replace(/_/g, " ")), el("td", f.value), src); tb.appendChild(tr);
+        });
+        sub.appendChild(tb); holder.appendChild(sub);
+      });
+    };
+    let all = false; draw(all); body.appendChild(holder);
+    const tg = el("button", "Show all fields", "toggle"); tg.onclick = () => { all = !all; tg.textContent = all ? "Show key fields only" : "Show all fields"; draw(all); };
+    body.appendChild(tg); det.appendChild(body); box.appendChild(det);
+  });
 }
 
 function openSource(f) {
-  $("viewer").src = f.source_url + "#page=" + f.page;
-  $("viewerLabel").textContent = f.doc_id + "  page " + f.page + "  field " + f.name + (f.bbox ? "  box " + f.bbox.join(", ") : "");
+  document.querySelectorAll("#facts tr.sel").forEach((r) => r.classList.remove("sel"));
+  selField = f;
+  const d = docById(f.doc_id), frame = $("frame");
+  $("viewerCap").textContent = (d ? d.title + " (" + d.covers + ")" : f.doc_id) + " · page " + f.page + " · " + f.name.replace(/_/g, " ");
+  const img = el("img"); img.alt = "Page " + f.page + " of the source document, with the selected value highlighted";
+  img.src = f.source_url + "/page/" + f.page + ".png" + (f.bbox ? "?box=" + f.bbox.join(",") : "");
+  frame.replaceChildren(img);
+  img.onload = () => { if (f.bbox) frame.scrollTop = Math.max(0, f.bbox[1] * run.viewer_scale * (img.clientWidth / img.naturalWidth) - 80); };
+  img.onerror = () => frame.replaceChildren(el("div", "The page could not be shown.", "ph"));
 }
 
+/* sign-off */
 function renderSign() {
-  const t = $("signTable"), tb = t.querySelector("tbody"); tb.replaceChildren();
-  t.hidden = !run.signoffs.length;
-  run.signoffs.forEach((s) => { const tr = el("tr"); tr.append(el("td", s.at), el("td", s.initials), el("td", String(s.gaps)), el("td", s.waiver_reason || "")); tb.appendChild(tr); });
+  const t = $("signTable"), tb = t.querySelector("tbody"); tb.replaceChildren(); t.hidden = !run.signoffs.length;
+  run.signoffs.forEach((s) => { const tr = el("tr"); tr.append(el("td", fmtWhen(s.at)), el("td", s.initials), el("td", String(s.gaps)), el("td", s.waiver_reason || "")); tb.appendChild(tr); });
 }
-
 async function signoff() {
-  $("signMsg").textContent = "";
+  const m = $("signMsg"); m.className = ""; m.textContent = "";
   try {
-    const entry = await api("/api/runs/" + run.id + "/signoff", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ initials: $("initials").value, waiver_reason: $("waiver").value || null }) });
-    run.signoffs.push(entry); renderSign(); $("signMsg").textContent = "Recorded at " + entry.at + " by " + entry.initials + ".";
-  } catch (e) { $("signMsg").textContent = e.message; }
+    const entry = await post("/api/runs/" + run.id + "/signoff", { initials: $("initials").value, waiver_reason: $("waiver").value || null });
+    run.signoffs.push(entry); renderSign(); m.className = "okmsg"; m.textContent = "Recorded: " + entry.initials + ", " + fmtWhen(entry.at);
+  } catch (e) { m.className = "errmsg"; m.textContent = e.message; }
 }
-init().catch(fail);
+init().catch((e) => { $("err").textContent = e.message; });
 </script>
 </body>
 </html>
