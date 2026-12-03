@@ -1,0 +1,98 @@
+# Versioned rule metadata. Every paragraph reference below is UNREVIEWED: "solicitor to verify".
+# Only the founder, after solicitor review, may change review_status (see docs/rule-review-log.md).
+# Chapter 08 C1 warns that FM-SE numbering is inconsistent: the Home Office guidance cites
+# paragraph 1(n) for the gross-versus-net rule while an automated reading of the live page
+# suggested 1(k). Citations are copied from chapter 08, not corrected.
+ruleset_version: "2026-04-11"
+effective_from: 2026-04-11
+rules:
+  - id: FMSE-1A
+    title: Bank statement form, holder and period
+    citation: "Appendix FM-SE para 1(a), 1(aa)"
+    guidance_category: "General evidence"
+    review_status: unreviewed
+    verify_note: "Solicitor to verify paragraph reference and the building-society variants under 1(aa)."
+  - id: FMSE-1BB
+    title: Payslip form (employer name or authenticity letter)
+    citation: "Appendix FM-SE para 1(bb)"
+    guidance_category: "General evidence"
+    review_status: unreviewed
+    verify_note: "Solicitor to verify paragraph reference."
+  - id: FMSE-28DAY
+    title: Currency of evidence (28 days)
+    citation: "Appendix FM-SE para 1(l), per the guidance's general evidence section"
+    guidance_category: "General evidence"
+    review_status: unreviewed
+    verify_note: "Solicitor to verify paragraph reference; the day-count convention (28 days inclusive) is also to be confirmed."
+  - id: FMSE-2A
+    title: Payslips for each month of the required period
+    citation: "Appendix FM-SE para 2(a)"
+    guidance_category: "Category A / Category B"
+    review_status: unreviewed
+    verify_note: "Solicitor to verify paragraph reference and the definition of the six months before the application (this slice uses the six full calendar months before the application month)."
+  - id: FMSE-2B
+    title: Employer letter content
+    citation: "Appendix FM-SE para 2(b)"
+    guidance_category: "Category A"
+    review_status: unreviewed
+    verify_note: "Solicitor to verify paragraph reference and the list of letter contents."
+  - id: FMSE-2C
+    title: Bank statements for the same periods showing salary credits
+    citation: "Appendix FM-SE para 2(c)"
+    guidance_category: "Category A"
+    review_status: unreviewed
+    verify_note: "Solicitor to verify paragraph reference."
+  - id: FMSE-CAT-A-FIGURE
+    title: Category A counted annual figure (lowest gross annual salary)
+    citation: "Home Office guidance Category A; Appendix FM-SE para 2"
+    guidance_category: "Category A"
+    review_status: unreviewed
+    verify_note: "Solicitor to verify the 'lowest gross annual salary in the six months' reading of the guidance."
+  - id: FMSE-CAT-B-FIGURE
+    title: Category B counted annual figure (salary at application date)
+    citation: "Home Office guidance Category B; Appendix FM-SE para 2(a) alternative"
+    guidance_category: "Category B"
+    review_status: unreviewed
+    verify_note: "Solicitor to verify the Category B reading, including the six-month cut-over."
+  - id: FMSE-1N
+    title: Gross versus net (full net amount shown on statements)
+    citation: "Appendix FM-SE para 1(n) per Home Office guidance (live page may place it at 1(k))"
+    guidance_category: "Gross versus net"
+    review_status: unreviewed
+    verify_note: "Solicitor to verify paragraph reference: the guidance says 1(n), an automated reading of the live page suggested 1(k)."
+  - id: FMSE-THRESHOLD
+    title: Counted figure compared with the configured financial threshold
+    citation: "Home Office guidance 'minimum income requirement' v13.0; dated configuration"
+    guidance_category: "Threshold"
+    review_status: unreviewed
+    verify_note: "Solicitor to verify the threshold, its cohort rules and child supplements before use."
+  - id: FMSE-OOS-C
+    title: Category C (non-employment income)
+    citation: "Appendix FM-SE para 10 (Category C)"
+    guidance_category: "Category C"
+    review_status: unreviewed
+    verify_note: "Solicitor to verify paragraph reference."
+  - id: FMSE-OOS-D
+    title: Category D (cash savings)
+    citation: "Appendix FM-SE para 11 (Category D)"
+    guidance_category: "Category D"
+    review_status: unreviewed
+    verify_note: "Solicitor to verify paragraph reference."
+  - id: FMSE-OOS-E
+    title: Category E (pension)
+    citation: "Home Office guidance Category E"
+    guidance_category: "Category E"
+    review_status: unreviewed
+    verify_note: "Solicitor to verify paragraph reference."
+  - id: FMSE-OOS-F
+    title: Category F (self-employment)
+    citation: "Appendix FM-SE para 7 (Category F)"
+    guidance_category: "Category F"
+    review_status: unreviewed
+    verify_note: "Solicitor to verify paragraph reference."
+  - id: FMSE-OOS-G
+    title: Category G (specified companies)
+    citation: "Appendix FM-SE para 9 (Category G)"
+    guidance_category: "Category G"
+    review_status: unreviewed
+    verify_note: "Solicitor to verify paragraph reference."

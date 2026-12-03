@@ -1,0 +1,15 @@
+# Financial thresholds are DATA, never code (CLAUDE.md section 3 rule 10).
+# Amounts in pounds. All entries: solicitor to verify before any real use.
+default_cohort: current
+thresholds:
+  - cohort: current
+    amount: "29000"
+    effective_from: 2024-04-11
+    source: "Home Office guidance 'Appendix FM and Appendix HM Armed Forces: minimum income requirement', v13.0 (page footers dated 11 November 2025); most new partner applications from 11 April 2024"
+    note: "child supplements not modelled in this slice"
+  - cohort: pre_2024_04_11
+    amount: "18600"
+    effective_from: 2012-07-09
+    effective_to: 2024-04-10
+    source: "Home Office guidance, v13.0: cohort already in the route before 11 April 2024"
+    note: "child supplements not modelled in this slice"

@@ -88,3 +88,4 @@ class Case(BaseModel):
     employer_letter: EmployerLetter | None = None
     authenticity_letter_doc: str | None = None  # id of a letter covering payslip authenticity
     other_income_categories: list[str] = Field(default_factory=list)  # e.g. ["C", "F"]
+    threshold_cohort: str | None = None  # None = the ruleset default cohort
