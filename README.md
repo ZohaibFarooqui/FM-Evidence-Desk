@@ -79,3 +79,13 @@ you also need the Tesseract program:
 .venv\Scripts\python -m fmdesk bundle data/synthetic/good_a --out bundle.pdf   # index page + documents in order
 .venv\Scripts\python -m fmdesk note data/synthetic/good_a --out file_note.md   # or .pdf; draft for adviser sign-off
 ```
+
+## Evaluation (P7)
+
+```
+.venv\Scripts\python -m fmdesk eval          # every synthetic scenario: extraction + rules vs planted defects
+```
+
+Reports key-field accuracy (gate: at least 98%, kill line 95%) and gap agreement (gate: at least 90%),
+plus kappa and the false-pass and false-defect rates. Exit code 1 when below the gates. The same check
+runs in the test suite (`tests/test_eval.py`). Synthetic accuracy overstates real accuracy.

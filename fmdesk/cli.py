@@ -126,6 +126,14 @@ def cmd_note(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_eval(args: argparse.Namespace) -> int:
+    from fmdesk.evalharness import format_report, run_eval
+
+    rep = run_eval(args.provider, args.seed)
+    print(format_report(rep))
+    return 0 if rep.passed else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -156,6 +164,10 @@ def main(argv: list[str] | None = None) -> int:
         b.add_argument("--provider", default="auto")
         b.add_argument("--out", default=dflt)
         b.set_defaults(func=fn)
+    e = sub.add_parser("eval", help="run every synthetic scenario through extraction and rules; report accuracy")
+    e.add_argument("--provider", default="text")
+    e.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    e.set_defaults(func=cmd_eval)
     args = ap.parse_args(argv)
     return args.func(args)
 
