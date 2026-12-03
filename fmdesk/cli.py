@@ -87,6 +87,45 @@ def cmd_extract(args: argparse.Namespace) -> int:
     return 0 if not res.errors else 1
 
 
+def _run_for(args: argparse.Namespace):
+    from fmdesk.extraction import ExtractionError
+    from fmdesk.extraction.registry import get_provider
+    from fmdesk.pipeline import run_folder
+
+    try:
+        return run_folder(Path(args.folder), get_provider(args.provider))
+    except ExtractionError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return None
+
+
+def cmd_bundle(args: argparse.Namespace) -> int:
+    from fmdesk.outputs.bundle import build_bundle
+
+    run = _run_for(args)
+    if run is None:
+        return 2
+    entries = build_bundle(run, Path(args.out))
+    print(f"wrote {args.out}: index + {len(entries)} document(s) (synthetic data only)")
+    return 0
+
+
+def cmd_note(args: argparse.Namespace) -> int:
+    from fmdesk.outputs.file_note import render_file_note, render_file_note_pdf
+
+    run = _run_for(args)
+    if run is None:
+        return 2
+    out = Path(args.out)
+    if out.suffix.lower() == ".pdf":
+        render_file_note_pdf(run, out)
+    else:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(render_file_note(run), encoding="utf-8")
+    print(f"wrote {args.out} (draft; for adviser review and sign-off - not advice)")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -110,6 +149,13 @@ def main(argv: list[str] | None = None) -> int:
     x.add_argument("--provider", default="auto",
                    help="auto (text layer, OCR fallback) | text | ocr | fake | anthropic | gemini")
     x.set_defaults(func=cmd_extract)
+    for cmd, fn, h, dflt in [("bundle", cmd_bundle, "write the indexed evidence bundle PDF", "bundle.pdf"),
+                             ("note", cmd_note, "write the draft adviser file note (.md or .pdf)", "file_note.md")]:
+        b = sub.add_parser(cmd, help=h)
+        b.add_argument("folder")
+        b.add_argument("--provider", default="auto")
+        b.add_argument("--out", default=dflt)
+        b.set_defaults(func=fn)
     args = ap.parse_args(argv)
     return args.func(args)
 

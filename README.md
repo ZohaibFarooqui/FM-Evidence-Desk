@@ -72,3 +72,10 @@ you also need the Tesseract program:
 - `fmdesk/extraction/` document to structured facts with provenance (fake, text layer, OCR, optional hosted)
 - `fmdesk/report.py`, `fmdesk/cli.py` adviser-facing report and CLI
 - `rules/2026-04-11/` dated rule metadata and thresholds (data, not code)
+
+## Outputs (P5)
+
+```
+.venv\Scripts\python -m fmdesk bundle data/synthetic/good_a --out bundle.pdf   # index page + documents in order
+.venv\Scripts\python -m fmdesk note data/synthetic/good_a --out file_note.md   # or .pdf; draft for adviser sign-off
+```
