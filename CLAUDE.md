@@ -84,8 +84,8 @@ Primary keys: UUID. Every table has id, firm_id, created_at, updated_at.
   per-case data key; destroying the key erases the case on schedule. No hard-delete
   of audit events (they hold no content).
 - Background work uses the Postgres jobs table, not BackgroundTasks.
-- The team's habit of pushing after every change does NOT apply here: the founder
-  reviews each diff and pushes. Never run `git push`.
+- Commit and push to `origin main` after every verified change (full test suite green),
+  as in the team's other repos. Remote: https://github.com/ZohaibFarooqui/FM-Evidence-Desk.
 
 ## 5. CODING CONVENTIONS
 
@@ -130,7 +130,7 @@ Frontend (from /frontend): `npm run dev`, `npm run test`, `npm run lint`.
 
 ## 8. WHAT CLAUDE MUST NEVER DO
 
-- Never run `git push`, deploy, change DNS, create cloud resources, or touch production.
+- Never deploy, change DNS, create cloud resources, or touch production without the founder's approval. (Pushing to `origin main` is expected.)
 - Never send an email, post a message, sign up for a service, or buy anything.
 - Never read, print or commit `.env` files, keys or tokens.
 - Never use real documents, or fetch documents from the internet into the repo.
@@ -164,7 +164,7 @@ small, dependency-light prototype. Where they differ, THIS section wins until th
 - Output wording: the three states are pass | defect | cannot_tell (plus out_of_scope).
   Reports describe evidence as present, missing or inconsistent, for adviser review. The
   banned-phrase test scans `fmdesk/` and `rules/`.
-- Local commits only. NEVER `git push`; there is no remote. Commit messages end with the
+- Commit, then push to `origin main` once the suite passes. Commit messages end with the
   harness Co-Authored-By line.
 - Citation status: every paragraph reference is marked "solicitor to verify" (chapter 08 C1:
   the guidance cites 1(n) for the gross-versus-net rule, an automated reading of the live
