@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FM Evidence Desk | Appendix FM evidence checks for advisers</title>
+<meta name="description" content="An early demo that checks spouse-visa financial evidence for UK immigration advisers. It never gives advice; the adviser decides and signs off.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f9; --surface:#fff; --surface-2:#f8f9fc; --ink:#14203a; --ink-2:#44506a; --mut:#6b768c;
+  --line:#dde2ec; --navy:#14264a; --navy-ink:#fff; --accent:#a8741f; --accent-soft:#f7edd9; --btn-ink:#fff;
+  --serif:"Source Serif 4",Georgia,"Iowan Old Style",serif; --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d1424; --surface:#151e33; --surface-2:#1a2540; --ink:#e8ecf5; --ink-2:#b7c0d4; --mut:#8e9ab3;
+  --line:#2a3552; --navy:#0a1224; --navy-ink:#e8ecf5; --accent:#d9a84e; --accent-soft:#2b2414; --btn-ink:#0d1424;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans)}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header.hero{background:var(--navy);color:var(--navy-ink);padding:56px 0 64px}
+.brand{font-weight:600;letter-spacing:.04em;font-size:14px;color:var(--accent);text-transform:uppercase}
+h1{font-family:var(--serif);font-size:clamp(30px,5vw,46px);line-height:1.15;margin:12px 0 16px}
+h2{font-family:var(--serif);font-size:clamp(24px,3.5vw,30px);margin:0 0 18px}
+.sub{font-size:18px;max-width:640px;opacity:.9;margin:0 0 26px}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:4px 12px;font-size:13px;margin-bottom:18px}
+.btn{display:inline-block;background:var(--accent);color:var(--btn-ink);padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 1px 2px rgba(20,32,58,.06)}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--ink-2)}
+.step{counter-increment:s}
+.step h3::before{content:counter(s);display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;border-radius:50%;background:var(--accent);color:var(--btn-ink);margin-right:10px;font-size:14px}
+.steps{counter-reset:s}
+.not{background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:20px 24px}
+.not ul{margin:8px 0 0;padding-left:20px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--ink-2);margin:10px 0 0}
+.offer{background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:24px}
+.offer strong{color:var(--accent)}
+.note{color:var(--mut);font-size:14px}
+footer{padding:28px 0;color:var(--mut);font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="brand">FM Evidence Desk</div>
+  <span class="badge">Early demo: synthetic data only</span>
+  <h1>Check spouse-visa financial evidence in minutes, not hours</h1>
+  <p class="sub">For UK immigration advisers preparing Appendix FM applications. It reads the payslips, bank statements and employer letter, shows what is present, missing or inconsistent, and points to the source page for every fact. You decide and sign off.</p>
+  <a class="btn" href="mailto:hello@devsandvisuals.com?subject=FM%20Evidence%20Desk%3A%2020%20minutes%20of%20advice&amp;body=Hello%2C%0A%0AI%27d%20like%20to%20talk%20about%20FM%20Evidence%20Desk.%0A%0AFirm%3A%20%0AName%3A%20">Request a 20-minute call</a>
+  <!-- FOUNDER: mailto:hello@devsandvisuals.com is a PLACEHOLDER. Confirm this address exists and is monitored before publishing. -->
+</div></header>
+
+<main class="wrap">
+<section>
+  <h2>What it helps with</h2>
+  <div class="grid">
+    <div class="card"><h3>Less time on paperwork</h3><p>Matches each payslip to its salary credit across the months the FM-SE rules require, so you are not ticking through statements by hand.</p></div>
+    <div class="card"><h3>Every fact has a source</h3><p>Each finding links to the document page it came from, so you can verify it in a click rather than take our word for it.</p></div>
+    <div class="card"><h3>Ready for the file</h3><p>Produces an indexed evidence bundle, a draft file note for your sign-off, and a polite client message listing any missing documents.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <div class="grid steps">
+    <div class="card step"><h3>Add the documents</h3><p>Upload the payslips, bank statements and employer letter.</p></div>
+    <div class="card step"><h3>Review the checks</h3><p>See what is present, missing or inconsistent, each with its source page and the rule it relates to.</p></div>
+    <div class="card step"><h3>Send, file and sign off</h3><p>Copy the client request, download the bundle and draft note, then review and sign off yourself.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>What it does not do</h2>
+  <div class="not">
+    <ul>
+      <li>It does not give immigration advice or say whether anyone qualifies.</li>
+      <li>It does not make decisions. The adviser decides and signs off.</li>
+      <li>It is not yet a finished product: it runs on synthetic data and the rules are not yet solicitor-reviewed.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Security: our plan</h2>
+  <p>These are commitments we intend to meet, not claims about a live service. There is no real client data in the demo.</p>
+  <div class="card"><p><strong>UK hosting, no training on your data, deletion on request, all in place before any real client file is used.</strong> A data-processing agreement would be agreed in writing first.</p></div>
+</section>
+
+<section>
+  <h2>Founding-customer offer</h2>
+  <div class="offer">
+    <p><strong>A free pilot on 3 cases</strong>, then <strong>£50 a month for the first 6 months</strong>. Cancel any time.</p>
+    <p class="note">We are testing pricing. Our current idea is £30 a case or £100 a month per firm, and your feedback shapes it. No obligation.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Questions</h2>
+  <details><summary>Does it give legal or immigration advice?</summary><p>No. It reports what evidence is present, missing or inconsistent, with sources. The adviser interprets the rules, decides and signs off.</p></details>
+  <details><summary>How accurate is it?</summary><p>We have not yet measured it on real documents. Tests so far use invented data, which overstates real accuracy. That is why every fact links to its source page for you to check.</p></details>
+  <details><summary>What about client confidentiality?</summary><p>The demo holds no real client data. Before any real file, we plan UK hosting, no training on your data, deletion on request and a written data-processing agreement.</p></details>
+  <details><summary>Who builds it?</summary><p>Devs And Visuals, a UK-registered software company. Our engineering team is based in Karachi, and we would set out data access in writing before any real file is used.</p></details>
+  <details><summary>Are the rules checked by a solicitor?</summary><p>Not yet. They are marked unreviewed and run in demo mode until a solicitor has reviewed them.</p></details>
+</section>
+
+<section style="border-bottom:0;text-align:center">
+  <h2>Tell us what is slow in your FM cases</h2>
+  <p>We would value 20 minutes of your advice. No sales pitch.</p>
+  <a class="btn" href="mailto:hello@devsandvisuals.com?subject=FM%20Evidence%20Desk%3A%2020%20minutes%20of%20advice">Email us</a>
+</section>
+</main>
+
+<footer><div class="wrap">FM Evidence Desk by Devs And Visuals</div></footer>
+</body>
+</html>
